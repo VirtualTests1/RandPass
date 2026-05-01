@@ -19,6 +19,7 @@ const analyzeButton = document.getElementById('analyze-button');
 const securityKeyboardToggle = document.getElementById('security-keyboard-toggle');
 const securityKeyboard = document.getElementById('security-keyboard');
 const closeKeyboard = document.getElementById('close-keyboard');
+const keySymbols = document.getElementById('key-symbols');
 const keyShift = document.getElementById('key-shift');
 const keyBackspace = document.getElementById('key-backspace');
 const keyClear = document.getElementById('key-clear');
@@ -115,7 +116,26 @@ let currentPlatform = null;
 
 // 安全键盘状态
 let keyboardShiftActive = false;
-let keyboardLayout = {
+let keyboardSymbolsActive = false;
+
+// 字母数字键盘布局（默认）
+const keyboardAlnumLayout = {
+    row1: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+    row2: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+    row3: ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
+    row4: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
+};
+
+// 符号键盘布局
+const keyboardSymbolLayout = {
+    row1: ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'],
+    row2: ['-', '_', '=', '+', '[', ']', '{', '}', '|', '~'],
+    row3: [';', ':', "'", '"', ',', '.', '<', '>', '/', '?'],
+    row4: ['`', '¡', '¢', '£', '¤', '¥', '¦', '§', '¨', '©']
+};
+
+// 当前键盘布局
+let currentKeyboardLayout = {
     row1: [],
     row2: [],
     row3: [],
@@ -181,6 +201,13 @@ function initEventListeners() {
     // 安全键盘开关
     securityKeyboardToggle.addEventListener('change', (e) => {
         if (e.target.checked) {
+            // 每次打开键盘时重置到默认的字母数字模式
+            keyboardSymbolsActive = false;
+            keyboardShiftActive = false;
+            keySymbols.classList.remove('active');
+            keySymbols.textContent = '符号';
+            keyShift.classList.remove('active');
+            
             shuffleKeyboard();
             securityKeyboard.classList.add('active');
         } else {
@@ -191,6 +218,12 @@ function initEventListeners() {
     closeKeyboard.addEventListener('click', () => {
         securityKeyboardToggle.checked = false;
         securityKeyboard.classList.remove('active');
+        // 重置状态
+        keyboardSymbolsActive = false;
+        keyboardShiftActive = false;
+        keySymbols.classList.remove('active');
+        keySymbols.textContent = '符号';
+        keyShift.classList.remove('active');
     });
 }
 
@@ -379,19 +412,31 @@ function checkPlatformCompliance(password) {
 
 // 初始化安全键盘
 function initSecurityKeyboard() {
-    // 初始化键盘布局
-    keyboardLayout = {
-        row1: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-        row2: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-        row3: ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
-        row4: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
-    };
+    // 初始化默认使用字母数字布局
+    resetToAlnumLayout();
 
-    // Shift键切换
+    // 符号键切换
+    keySymbols.addEventListener('click', () => {
+        keyboardSymbolsActive = !keyboardSymbolsActive;
+        keySymbols.classList.toggle('active', keyboardSymbolsActive);
+        keySymbols.textContent = keyboardSymbolsActive ? 'ABC' : '符号';
+        
+        // 切换布局并重新打乱
+        if (keyboardSymbolsActive) {
+            resetToSymbolLayout();
+        } else {
+            resetToAlnumLayout();
+        }
+        shuffleCurrentLayout();
+    });
+
+    // Shift键切换（仅在字母数字模式下有效）
     keyShift.addEventListener('click', () => {
-        keyboardShiftActive = !keyboardShiftActive;
-        keyShift.classList.toggle('active', keyboardShiftActive);
-        updateKeyboardDisplay();
+        if (!keyboardSymbolsActive) {
+            keyboardShiftActive = !keyboardShiftActive;
+            keyShift.classList.toggle('active', keyboardShiftActive);
+            updateKeyboardDisplay();
+        }
     });
 
     // 退格键
@@ -416,8 +461,28 @@ function initSecurityKeyboard() {
     });
 }
 
-// 打乱键盘布局
-function shuffleKeyboard() {
+// 重置为字母数字布局
+function resetToAlnumLayout() {
+    currentKeyboardLayout = {
+        row1: [...keyboardAlnumLayout.row1],
+        row2: [...keyboardAlnumLayout.row2],
+        row3: [...keyboardAlnumLayout.row3],
+        row4: [...keyboardAlnumLayout.row4]
+    };
+}
+
+// 重置为符号布局
+function resetToSymbolLayout() {
+    currentKeyboardLayout = {
+        row1: [...keyboardSymbolLayout.row1],
+        row2: [...keyboardSymbolLayout.row2],
+        row3: [...keyboardSymbolLayout.row3],
+        row4: [...keyboardSymbolLayout.row4]
+    };
+}
+
+// 打乱当前键盘布局
+function shuffleCurrentLayout() {
     // Fisher-Yates 洗牌算法
     function shuffleArray(array) {
         const arr = [...array];
@@ -428,12 +493,23 @@ function shuffleKeyboard() {
         return arr;
     }
 
-    keyboardLayout.row1 = shuffleArray(keyboardLayout.row1);
-    keyboardLayout.row2 = shuffleArray(keyboardLayout.row2);
-    keyboardLayout.row3 = shuffleArray(keyboardLayout.row3);
-    keyboardLayout.row4 = shuffleArray(keyboardLayout.row4);
+    currentKeyboardLayout.row1 = shuffleArray(currentKeyboardLayout.row1);
+    currentKeyboardLayout.row2 = shuffleArray(currentKeyboardLayout.row2);
+    currentKeyboardLayout.row3 = shuffleArray(currentKeyboardLayout.row3);
+    currentKeyboardLayout.row4 = shuffleArray(currentKeyboardLayout.row4);
 
     updateKeyboardDisplay();
+}
+
+// 打乱键盘布局（保持向后兼容）
+function shuffleKeyboard() {
+    // 重置到当前模式的原始布局，然后打乱
+    if (keyboardSymbolsActive) {
+        resetToSymbolLayout();
+    } else {
+        resetToAlnumLayout();
+    }
+    shuffleCurrentLayout();
 }
 
 // 更新键盘显示
@@ -444,13 +520,15 @@ function updateKeyboardDisplay() {
         const rowElement = document.getElementById(`row-${index + 1}`);
         rowElement.innerHTML = '';
         
-        keyboardLayout[row].forEach(char => {
-            const displayChar = keyboardShiftActive ? char.toUpperCase() : char;
+        currentKeyboardLayout[row].forEach(char => {
+            // 只有在字母数字模式且Shift激活时才转大写
+            const displayChar = (!keyboardSymbolsActive && keyboardShiftActive) ? char.toUpperCase() : char;
             const key = document.createElement('button');
             key.className = 'key';
             key.textContent = displayChar;
             key.addEventListener('click', () => {
                 generatedPassword.value += displayChar;
+                // 确保强度条、熵值等实时更新
                 updatePasswordAnalysis(generatedPassword.value);
             });
             rowElement.appendChild(key);

@@ -743,6 +743,10 @@ input[type="checkbox"] {
     background: #667eea;
 }
 
+.key-wide#key-symbols.active {
+    background: #9f7aea;
+}
+
 .key-wide#key-enter {
     background: #48bb78;
 }
