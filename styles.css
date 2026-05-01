@@ -12,6 +12,7 @@ body {
     align-items: center;
     justify-content: center;
     padding: 20px;
+    padding-bottom: 300px;
 }
 
 .container {
@@ -45,21 +46,33 @@ h1 {
     display: flex;
     gap: 10px;
     margin-bottom: 25px;
+    flex-wrap: wrap;
 }
 
 #generated-password {
     flex: 1;
+    min-width: 200px;
     padding: 15px;
     border: 2px solid #ddd;
     border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
-    transition: border-color 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 #generated-password:focus {
     outline: none;
     border-color: #667eea;
+}
+
+#generated-password.risk-border {
+    border-color: #e53e3e;
+    box-shadow: 0 0 10px rgba(229, 62, 62, 0.3);
+}
+
+#generated-password.safe-border {
+    border-color: #38a169;
+    box-shadow: 0 0 10px rgba(56, 161, 105, 0.3);
 }
 
 button {
@@ -83,6 +96,239 @@ button {
     transform: translateY(-2px);
 }
 
+#check-leak-button {
+    background: #ed8936;
+    color: white;
+    white-space: nowrap;
+}
+
+#check-leak-button:hover {
+    background: #dd6b20;
+    transform: translateY(-2px);
+}
+
+#check-leak-button:disabled {
+    background: #cbd5e0;
+    cursor: not-allowed;
+}
+
+/* 密码分析区域 */
+.password-analysis {
+    background: rgba(248, 249, 250, 0.8);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.strength-section {
+    margin-bottom: 15px;
+}
+
+.strength-meter {
+    display: flex;
+    gap: 4px;
+    height: 12px;
+    margin-bottom: 10px;
+}
+
+.strength-segment {
+    flex: 1;
+    background: #e2e8f0;
+    border-radius: 3px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.strength-segment.active {
+    transform: scaleX(1);
+}
+
+.strength-segment.weak {
+    background: linear-gradient(135deg, #fc8181, #f56565);
+    animation: pulse-glow-red 1.5s infinite;
+}
+
+.strength-segment.medium {
+    background: linear-gradient(135deg, #f6e05e, #ecc94b);
+    animation: pulse-glow-yellow 1.5s infinite;
+}
+
+.strength-segment.strong {
+    background: linear-gradient(135deg, #68d391, #48bb78);
+    animation: pulse-glow-green 1.5s infinite;
+}
+
+.strength-segment.excellent {
+    background: linear-gradient(135deg, #9f7aea, #805ad5);
+    animation: pulse-glow-purple 1.5s infinite;
+}
+
+.strength-segment.defect {
+    animation: defect-blink 0.5s ease-in-out infinite;
+}
+
+@keyframes pulse-glow-red {
+    0%, 100% { box-shadow: 0 0 5px rgba(245, 101, 101, 0.5); }
+    50% { box-shadow: 0 0 15px rgba(245, 101, 101, 0.8); }
+}
+
+@keyframes pulse-glow-yellow {
+    0%, 100% { box-shadow: 0 0 5px rgba(236, 201, 75, 0.5); }
+    50% { box-shadow: 0 0 15px rgba(236, 201, 75, 0.8); }
+}
+
+@keyframes pulse-glow-green {
+    0%, 100% { box-shadow: 0 0 5px rgba(72, 187, 120, 0.5); }
+    50% { box-shadow: 0 0 15px rgba(72, 187, 120, 0.8); }
+}
+
+@keyframes pulse-glow-purple {
+    0%, 100% { box-shadow: 0 0 5px rgba(159, 122, 234, 0.5); }
+    50% { box-shadow: 0 0 15px rgba(159, 122, 234, 0.8); }
+}
+
+@keyframes defect-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+#strength-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #718096;
+}
+
+/* 安全信息显示 */
+.security-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-label {
+    font-size: 12px;
+    color: #718096;
+    font-weight: 500;
+}
+
+.info-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+/* 密码缺陷显示 */
+.password-defects {
+    font-size: 13px;
+    color: #e53e3e;
+    min-height: 20px;
+}
+
+.password-defects .defect-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 5px 10px;
+    background: rgba(245, 101, 101, 0.1);
+    border-radius: 5px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 平台预设区域 */
+.presets-section {
+    background: rgba(248, 249, 250, 0.8);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.presets-section h3 {
+    font-size: 14px;
+    color: #4a5568;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.preset-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.preset-btn {
+    padding: 8px 16px;
+    background: #e2e8f0;
+    color: #4a5568;
+    font-size: 13px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.preset-btn:hover {
+    background: #cbd5e0;
+    transform: translateY(-1px);
+}
+
+.preset-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+}
+
+.preset-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.compliance-status {
+    font-size: 13px;
+    min-height: 20px;
+}
+
+.compliance-status .compliant {
+    color: #38a169;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.compliance-status .non-compliant {
+    color: #e53e3e;
+}
+
+.compliance-status .non-compliant-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 5px 10px;
+    background: rgba(245, 101, 101, 0.1);
+    border-radius: 5px;
+    animation: slideIn 0.3s ease;
+}
+
 .options {
     background: rgba(248, 249, 250, 0.7);
     padding: 20px;
@@ -99,6 +345,11 @@ button {
 
 .option:last-child {
     margin-bottom: 0;
+}
+
+.option.disabled {
+    opacity: 0.5;
+    pointer-events: none;
 }
 
 label {
@@ -148,6 +399,29 @@ input[type="checkbox"] {
     color: #667eea;
 }
 
+/* 安全控制区域 */
+.security-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: rgba(248, 249, 250, 0.7);
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+#analyze-button {
+    background: #9f7aea;
+    color: white;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+#analyze-button:hover {
+    background: #805ad5;
+    transform: translateY(-1px);
+}
+
 .buttons {
     display: flex;
     gap: 10px;
@@ -188,50 +462,8 @@ input[type="checkbox"] {
     transform: translateY(-2px);
 }
 
-.password-strength {
-    text-align: center;
-}
-
-.strength-meter {
-    width: 100%;
-    height: 10px;
-    background: #eee;
-    border-radius: 5px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-
-#strength-bar {
-    height: 100%;
-    transition: width 0.3s ease, background-color 0.3s ease;
-    background: linear-gradient(to right, #48bb78, #38a169);
-    border-radius: 5px;
-}
-
-#strength-text {
-    font-size: 14px;
-    font-weight: 600;
-    color: #48bb78;
-}
-
-/* 响应式设计 */
-@media (max-width: 480px) {
-    .container {
-        padding: 20px;
-    }
-    
-    .buttons {
-        flex-direction: column;
-    }
-    
-    h1 {
-        font-size: 24px;
-    }
-}
-
 /* 模态对话框样式 */
 .modal {
-    display: none; /* 默认隐藏 */
     position: fixed;
     z-index: 1000;
     left: 0;
@@ -266,6 +498,10 @@ input[type="checkbox"] {
 
 .modal.active .modal-content {
     transform: translateY(0);
+}
+
+.modal-content.analyze-content {
+    max-width: 500px;
 }
 
 .modal h3 {
@@ -323,11 +559,249 @@ input[type="checkbox"] {
     background: #38a169;
 }
 
-#cancel-note-button {
+#cancel-note-button, #close-analyze-button, #close-leak-button {
     background: #e2e8f0;
     color: #4a5568;
 }
 
-#cancel-note-button:hover {
+#cancel-note-button:hover, #close-analyze-button:hover, #close-leak-button:hover {
     background: #cbd5e0;
+}
+
+/* 密码逐位拆解样式 */
+.password-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    justify-content: center;
+}
+
+.char-box {
+    width: 40px;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.char-box .char-type {
+    font-size: 10px;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+.char-box.uppercase {
+    background: rgba(102, 126, 234, 0.2);
+    color: #667eea;
+    border: 2px solid rgba(102, 126, 234, 0.4);
+}
+
+.char-box.lowercase {
+    background: rgba(72, 187, 120, 0.2);
+    color: #38a169;
+    border: 2px solid rgba(72, 187, 120, 0.4);
+}
+
+.char-box.number {
+    background: rgba(246, 173, 85, 0.2);
+    color: #ed8936;
+    border: 2px solid rgba(246, 173, 85, 0.4);
+}
+
+.char-box.special {
+    background: rgba(159, 122, 234, 0.2);
+    color: #805ad5;
+    border: 2px solid rgba(159, 122, 234, 0.4);
+}
+
+.char-box.defect {
+    background: rgba(245, 101, 101, 0.3);
+    color: #e53e3e;
+    border: 2px solid #e53e3e;
+    animation: defect-blink 0.5s ease-in-out infinite;
+}
+
+/* 泄露详情样式 */
+.leak-details {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(245, 101, 101, 0.1);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #742a2a;
+}
+
+.leak-details p {
+    margin-bottom: 8px;
+    color: #742a2a;
+}
+
+/* 安全键盘样式 */
+.security-keyboard {
+    position: fixed;
+    bottom: -100%;
+    left: 0;
+    right: 0;
+    background: #1a202c;
+    padding: 15px;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.3);
+    transition: bottom 0.3s ease;
+    z-index: 999;
+}
+
+.security-keyboard.active {
+    bottom: 0;
+}
+
+.keyboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 0 10px;
+}
+
+.keyboard-header span {
+    color: #a0aec0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.keyboard-header button {
+    background: transparent;
+    color: #a0aec0;
+    font-size: 24px;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.keyboard-header button:hover {
+    color: #e2e8f0;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.keyboard-row.function-row {
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.key {
+    min-width: 32px;
+    height: 42px;
+    padding: 0 12px;
+    background: #2d3748;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.key:hover {
+    background: #4a5568;
+}
+
+.key:active {
+    background: #718096;
+    transform: scale(0.95);
+}
+
+.key-wide {
+    min-width: 60px;
+    padding: 0 16px;
+    font-size: 14px;
+}
+
+.key-wide#key-backspace {
+    font-size: 20px;
+}
+
+.key-wide#key-shift.active {
+    background: #667eea;
+}
+
+.key-wide#key-symbols.active {
+    background: #9f7aea;
+}
+
+.key-wide#key-enter {
+    background: #48bb78;
+}
+
+.key-wide#key-enter:hover {
+    background: #38a169;
+}
+
+.key-wide#key-clear {
+    background: #e53e3e;
+}
+
+.key-wide#key-clear:hover {
+    background: #c53030;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+    .container {
+        padding: 20px;
+    }
+    
+    .buttons {
+        flex-direction: column;
+    }
+    
+    h1 {
+        font-size: 24px;
+    }
+    
+    .security-info {
+        flex-direction: column;
+    }
+    
+    .key {
+        min-width: 28px;
+        height: 38px;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .key-wide {
+        min-width: 50px;
+        font-size: 12px;
+    }
+    
+    .password-display {
+        flex-direction: column;
+    }
+    
+    #generated-password {
+        min-width: auto;
+    }
+    
+    .preset-buttons {
+        justify-content: center;
+    }
 }
